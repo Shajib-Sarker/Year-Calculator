@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রিমিয়াম ড্যাশবোর্ড ক্যালকুলেটর</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #4361ee; 
+            --success: #1b5e20; 
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+        
+        body { 
+            font-family: 'Hind Siliguri', sans-serif; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .header-title {
+            margin-bottom: 30px;
+            color: white;
+            font-size: 32px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-wrapper {
+            display: flex;
+            gap: 25px;
+            width: 95%;
+            max-width: 1250px;
+            justify-content: center;
+        }
+
+        .tool-card {
+            background: var(--card-bg);
+            flex: 1;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tool-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: white;
+            background: var(--primary);
+            margin: -25px -25px 20px -25px;
+            padding: 15px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+        }
+
+        label { display: block; font-size: 14px; color: #444; margin-bottom: 8px; font-weight: 600; }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 18px;
+            font-family: 'Hind Siliguri';
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(67, 97, 238, 0.2); }
+
+        .res-display {
+            margin-top: auto;
+            padding: 15px;
+            background: #e8f5e9; 
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #a5d6a7;
+        }
+
+        .res-label {
+            display: block;
+            font-size: 14px;
+            color: #2e7d32;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .res-val { color: var(--success); font-size: 24px; font-weight: 800; }
+
+        .footer { color: rgba(255,255,255,0.7); margin-top: 30px; font-size: 14px; }
+
+        @media (max-width: 900px) {
+            .main-wrapper { flex-direction: column; align-items: center; }
+            .tool-card { width: 100%; max-width: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-title">স্মার্ট অ্যাডমিন ড্যাশবোর্ড</div>
+
+<div class="main-wrapper">
+    
+    <div class="tool-card">
+        <div class="tool-title">📅 অটো সন ক্যালকুলেটর</div>
+        <label>বাংলা সাল লিখুন</label>
+        <input type="text" id="bnYear" oninput="autoYear()" placeholder="উদা: ১৪৩১">
+        <div class="res-display">
+            <span class="res-label">ইংরেজি সাল</span>
+            <div id="outYear" class="res-val">---</div>
+        </div>
+    </div>
+
+    <div class="tool-card">
+        <div class="tool-title">📐 একর থেকে শতক</div>
+        <label>জমির সংখ্যা দিন (উদা: ০.০৯৮৪ বা ০৯৮৪)</label>
+        <input type="text" id="acreVal" oninput="autoAcre()" placeholder="সংখ্যা দিন">
+        <div class="res-display">
+            <span class="res-label">মোট শতক</span>
+            <div id="outShotok" class="res-val">---</div>
+        </div>
+    </div>
+
+    <div class="tool-card">
+        <div class="tool-title">➕ জমির হিসাব</div>
+        <label>মোট জমি (শতক)</label>
+        <input type="text" id="total" oninput="autoCalc()" placeholder="মোট">
+        <label>বাদ দেওয়ার পরিমাণ (শতক)</label>
+        <input type="text" id="minus" oninput="autoCalc()" placeholder="বিয়োগ">
+        <div class="res-display">
+            <span class="res-label">অবশিষ্ট জমি</span>
+            <div id="outLand" class="res-val">---</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="footer">ডিজাইন ও ডেভেলপমেন্ট আপনার জন্য | ২০২৬</div>
+
+<script>
+    // বাংলা থেকে ইংরেজি সংখ্যা কনভার্টার
+    function bnToEn(str) {
+        const d = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+        return str.toString().replace(/[০-৯]/g, s => d[s]);
+    }
+
+    function autoYear() {
+        let val = bnToEn(document.getElementById('bnYear').value);
+        let bn = parseInt(val);
+        if(!isNaN(bn)) {
+            let today = new Date();
+            let month = today.getMonth() + 1;
+            let day = today.getDate();
+            let offset = (month < 4 || (month === 4 && day < 14)) ? 594 : 593;
+            document.getElementById('outYear').innerText = bn + offset;
+        } else { document.getElementById('outYear').innerText = "---"; }
+    }
+
+    function autoAcre() {
+        let input = bnToEn(document.getElementById('acreVal').value.trim());
+        
+        if(input === "" || input === ".") {
+            document.getElementById('outShotok').innerText = "---";
+            return;
+        }
+
+        // নতুন স্মার্ট লজিক: 
+        // যদি সংখ্যাটি দশমিক দিয়ে শুরু না হয় এবং ১ এর চেয়ে বড় হওয়ার সম্ভাবনা থাকে (যেমন ৯৮৪)
+        // তবেই শুরুতে দশমিক বসাবে। আর যদি অলরেডি ০.০৯৮৪ থাকে তবে সেটাকেই গুণ করবে।
+        let finalInput = input;
+        if (!input.startsWith('.') && !input.startsWith('0.')) {
+            finalInput = '.' + input;
+        }
+        
+        let acre = parseFloat(finalInput);
+        if(!isNaN(acre)) {
+            let result = acre * 100;
+            // রেজাল্ট যদি খুব ছোট হয় তবে ৪ ঘর দেখাবে, নতুবা ২ ঘর
+            document.getElementById('outShotok').innerText = result.toFixed(result < 1 ? 4 : 2);
+        } else {
+            document.getElementById('outShotok').innerText = "---";
+        }
+    }
+
+    function autoCalc() {
+        let tInput = bnToEn(document.getElementById('total').value || "0");
+        let mInput = bnToEn(document.getElementById('minus').value || "0");
+        let t = parseFloat(tInput);
+        let m = parseFloat(mInput);
+        document.getElementById('outLand').innerText = (!isNaN(t) && !isNaN(m)) ? (t - m).toFixed(2) : "---";
+    }
+</script>
+
+</body>
+</html>
